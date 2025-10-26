@@ -1,0 +1,17 @@
+Hello {{ user.first_name }},
+
+Welcome to Nwayo - the marketplace connecting Haitian professionals with businesses and clients!
+
+Your account has been successfully created. You can now:
+- Create a professional profile
+- Browse job listings
+- Apply for jobs
+- Offer freelance services
+- Connect with clients and employers
+
+Get started by completing your profile at: {{ site_url }}/profile
+
+If you have any questions, please don't hesitate to contact our support team.
+
+Best regards,
+The Nwayo Team

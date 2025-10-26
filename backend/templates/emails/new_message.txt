@@ -1,0 +1,12 @@
+Hello {{ user.first_name }},
+
+You have received a new message from {{ sender.get_full_name|default:sender.username }}.
+
+Message:
+{{ message.content|truncatechars:100 }}
+
+To view the full conversation and reply, please visit:
+{{ site_url }}/messages/conversations/{{ conversation.id }}
+
+Best regards,
+The Nwayo Team

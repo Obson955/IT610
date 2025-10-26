@@ -1,0 +1,14 @@
+Hello {{ user.first_name }},
+
+You have received a new application for your job listing: {{ job.title }}
+
+Applicant: {{ applicant.get_full_name }}
+Applied on: {{ job_application.created_at|date:"F j, Y" }}
+
+You can view the full application details and the applicant's profile at:
+{{ site_url }}/jobs/applications/{{ job_application.id }}
+
+If you're interested in this candidate, you can contact them directly through our messaging system.
+
+Best regards,
+The Nwayo Team

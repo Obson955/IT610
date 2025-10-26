@@ -1,0 +1,48 @@
+# Docker Compose Configuration for Nwayo Application
+# Note: AI assistance (GitHub Copilot) was used to troubleshoot and fix configuration issues
+# during development, including service dependencies, health checks, and volume mappings.
+
+services:
+  db:
+    image: postgres:14
+    volumes:
+      - postgres_data:/var/lib/postgresql/data/
+    env_file:
+      - ./.env
+    environment:
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
+      - POSTGRES_USER=${DB_USER}
+      - POSTGRES_DB=${DB_NAME}
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    volumes:
+      - ./backend:/app/backend
+      - static_volume:/app/backend/staticfiles
+      - media_volume:/app/backend/mediafiles
+    env_file:
+      - ./.env
+    environment:
+      - DJANGO_SETTINGS_MODULE=nwayo.settings_docker
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    command: >
+      sh -c "python manage.py migrate &&
+             python manage.py runserver 0.0.0.0:8000"
+
+volumes:
+  postgres_data:
+  static_volume:
+  media_volume:

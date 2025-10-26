@@ -93,8 +93,8 @@ For the final project submission, the following containers will be integrated:
 
 ## Testing the Application
 
-### For Professors
-See the **PROFESSOR_TESTING_GUIDE.md** for detailed testing instructions.
+### For Testing
+See the **TESTING_GUIDE.md** for detailed testing instructions.
 
 ### Quick Test
 1. Register a new account at http://localhost:3000

@@ -16,6 +16,23 @@ DATABASES = {
     }
 }
 
+# Redis configuration for caching and sessions
+CACHES = {
+    'default': {
+        'BACKEND': 'django_redis.cache.RedisCache',
+        'LOCATION': 'redis://redis:6379/1',
+        'OPTIONS': {
+            'CLIENT_CLASS': 'django_redis.client.DefaultClient',
+        },
+        'KEY_PREFIX': 'nwayo',
+        'TIMEOUT': 300,  # 5 minutes default timeout
+    }
+}
+
+# Use Redis for session storage
+SESSION_ENGINE = 'django.contrib.sessions.backends.cache'
+SESSION_CACHE_ALIAS = 'default'
+
 # CORS settings
 CORS_ALLOW_ALL_ORIGINS = True  # For development only
 

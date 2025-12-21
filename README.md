@@ -12,6 +12,7 @@ Nwayo is a containerized job and skill matching web application that connects pr
 
 - **Backend**: Python 3.11, Django 4+, Django REST Framework
 - **Database**: PostgreSQL 14 with persistent storage
+- **Cache**: Redis 7 for caching and session management
 - **Frontend**: React 18, Tailwind CSS
 - **Containerization**: Docker, Docker Compose
 - **Authentication**: Token-based authentication
@@ -36,9 +37,9 @@ Nwayo is a containerized job and skill matching web application that connects pr
    ```
    
    This will automatically:
-   - Pull the PostgreSQL image
+   - Pull the PostgreSQL and Redis images
    - Build the Django backend image
-   - Create and start both containers
+   - Create and start all containers
    - Run database migrations
 
 3. **Create a superuser account**
@@ -69,6 +70,7 @@ Nwayo is a containerized job and skill matching web application that connects pr
 - **Frontend**: http://localhost:3000
 - **Backend API**: http://localhost:8000/api/
 - **Admin Panel**: http://localhost:8000/admin/
+- **Redis**: localhost:6379 (internal use only)
 
 ## Current Status
 
@@ -77,7 +79,8 @@ Nwayo is a containerized job and skill matching web application that connects pr
 - Profile management with skills, work experience, and education
 - Job posting and management
 - Job browsing and searching
-- Job application system with status tracking
+- Job application system with statu
+- **Redis caching** for improved performance and session managements tracking
 - Admin panel for system management
 
 ### 🚧 Features Under Construction
@@ -107,14 +110,20 @@ See the **TESTING_GUIDE.md** for detailed testing instructions.
 ```
 ┌─────────────────┐     ┌─────────────────┐
 │   Frontend      │────▶│   Backend       │
-│   (npm dev)     │     │   (Django)      │
-│   Port 3000     │     │   Port 8000     │
-└─────────────────┘     └────────┬────────┘
-                                 │
-                        ┌────────▼────────┐
-                        │   PostgreSQL    │
-                        │   Port 5432     │
-                        │  (with volume)  │
+│   (npm dev)     │     │   (Django)      │◀────┐
+└─────────────────┘     └────────┬────────┘     │
+                                 │              │
+                        ┌────────▼────────┐     │
+                        │   PostgreSQL    │     │
+                        │   Port 5432     │     │
+                        │  (with volume)  │     │
+                        └─────────────────┘     │
+                                                │
+                        ┌────────────────────┐  │
+                        │      Redis         │──┘
+                        │    Port 6379       │
+                        │ (cache & sessions) │
+                        └───  (with volume)  │
                         └─────────────────┘
 ```
 
@@ -123,6 +132,7 @@ See the **TESTING_GUIDE.md** for detailed testing instructions.
 ### View Container Status
 ```bash
 docker-compose ps
+docker-compose logs -f redis    # Redis only
 ```
 
 ### View Logs
@@ -147,6 +157,29 @@ docker-compose up -d
 ## Database Operations
 
 ### Create Backup
+```
+
+## Redis Operations
+
+### Test Redis Connection
+```bash
+docker-compose exec redis redis-cli ping
+# Should return: PONG
+```
+
+### View Redis Cache Keys
+```bash
+docker-compose exec redis redis-cli keys "nwayo:*"
+```
+
+### Clear All Cache
+```bash
+docker-compose exec redis redis-cli FLUSHALL
+```
+
+### Monitor Redis Activity
+```bash
+docker-compose exec redis redis-cli monitor
 ```bash
 docker-compose exec db pg_dump -U postgres nwayo_db > backup_$(date +%Y-%m-%d).sql
 ```
@@ -172,12 +205,12 @@ docker-compose logs db         # View database logs
 docker-compose restart         # Restart all containers
 ```
 
-### Container Cleanup
-```bash
-docker-compose down -v         # Remove containers and volumes
-docker-compose up -d           # Start fresh
-```
-
+### Container CleanCurrent Status)
+- ✅ Redis container for caching and session management
+- 📦 Nginx container for reverse proxy and static file serving (planned)
+- 🔧 Complete messaging and notification features (planned)
+- 🔒 Enhanced security configurations (planned)
+- 🚀 Production-ready deployment setup (planned)
 ## Environment Variables
 
 The `.env` file in the root directory contains configuration variables. A template (`.env.example`) is provided. Key variables:
